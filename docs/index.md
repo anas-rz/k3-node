@@ -1,138 +1,167 @@
-# K3 Node: Multi-Backend Graph Neural Networks
+# K3-Node
 
 <p align="center">
-  <img src="images/logo.png" alt="K3 Node Logo" width="220"/>
+  <img src="images/logo.png" alt="K3-Node Logo" width="200"/>
+</p>
+
+<p align="center" markdown>
+**Write your graph neural network once. Train it on PyTorch, TensorFlow or JAX, and ship it anywhere.**
 </p>
 
 <p align="center">
-  <a href="https://github.com/anas-rz/k3-node"><img src="https://img.shields.io/badge/GitHub-anas--rz%2Fk3--node-blue?logo=github" alt="GitHub Repo"></a>
-  <a href="https://anas-rz.github.io/k3-node/"><img src="https://img.shields.io/badge/Docs-GitHub%20Pages-green?logo=materialformkdocs" alt="Documentation"></a>
+  <a href="https://pypi.org/project/k3-node/"><img src="https://img.shields.io/pypi/v/k3-node.svg" alt="PyPI"></a>
+  <a href="https://github.com/anas-rz/k3-node/stargazers"><img src="https://img.shields.io/github/stars/anas-rz/k3-node?style=social" alt="GitHub stars"></a>
   <a href="https://github.com/anas-rz/k3-node/blob/main/LICENSE"><img src="https://img.shields.io/badge/License-MIT-yellow.svg" alt="License: MIT"></a>
-  <img src="https://img.shields.io/badge/Keras-3-red?logo=keras" alt="Keras 3">
   <img src="https://img.shields.io/badge/Backends-TensorFlow%20%7C%20PyTorch%20%7C%20JAX-blueviolet" alt="Backends">
 </p>
 
 ---
 
-**K3 Node** is a high-performance, multi-backend Graph Neural Network (GNN) library built natively on **Keras 3**. Write GNN models once and execute seamlessly across **TensorFlow**, **PyTorch**, and **JAX** with complete hardware acceleration (NVIDIA GPUs, AMD ROCm, TPUs, Apple Silicon, and CPUs).
+You found the right GNN paper, but the reference code is in PyTorch Geometric and your stack runs on JAX or TensorFlow. Rewriting layers by hand is slow, and you can't be sure the numbers still match.
 
-K3 Node brings together the comprehensive GNN operator coverage of **PyTorch Geometric (PyG)**, the clean layer abstractions of **Spektral**, and modern state-of-the-art **Graph Foundation Models** with pre-trained weights.
-
----
-
-## ⚡ Key Highlights
-
-- **Multi-Backend Portability**: Switch between `tensorflow`, `torch`, and `jax` simply by setting `KERAS_BACKEND`.
-- **65+ Convolution Layers**: Spatial, spectral, relational, continuous-filter, hypergraph, temporal, and point-cloud graph convolutions.
-- **30+ Pooling & Coarsening Layers**: Global pooling, hierarchical Top-K, SAGPooling, EdgePooling, ASAP, MemPooling, and DMoN pooling.
-- **25+ Aggregation Operators**: Basic (sum, mean, max, min, mul), scaled (softmax, power-mean, variance, quantiles), and deep neural aggregations (LSTM, GRU, SetTransformer, DeepSets).
-- **10+ Normalization Layers**: GraphNorm, PairNorm, DiffGroupNorm, MessageNorm, LayerNorm, InstanceNorm, and BatchNorm.
-- **45+ Graph Models**: Standard architectures (GCN, GAT, GIN, SAGE, PNA, EdgeCNN, MLP), link predictors, graph autoencoders (GAE, VGAE, ARGA, ARGVA), and deep scalable transformers (Polynormer, SGFormer, LPFormer, ViSNet).
-- **Pre-trained Foundation Models**: Out-of-the-box support for downloading and loading official pre-trained checkpoints:
-  - **GraphMAE2**: Masked Autoencoder with multi-task loss and encoder weights.
-  - **Graphormer & Graphormer3D**: Graph Transformer for 2D molecular property prediction and 3D quantum chemistry.
-  - **GraphGPS**: General Powerful Scalable Graph Transformer with RWSE positional encodings.
-  - **GROVER**: Dual-track molecular message-passing transformer for molecular representation learning.
-  - **Mole-BERT**: Self-supervised GNN foundation model with categorical bond and atom embeddings.
-- **GraphRAG & KG-LLM Connectors**: Multi-hop subgraph extraction around retrieved entities, GNN/KGE soft prefix encoding, and plug-and-play connectors for Meta Llama 3 and Mistral.
-- **Data & Loader Pipeline**: Flexible graph containers (`Data`, `HeteroData`, `Batch`, `TemporalData`, `HypergraphData`), neighbor loaders, and transform pipelines.
+**K3-Node** is a graph neural network library built natively on **Keras 3**. It follows PyTorch Geometric's public API, and the same code runs unchanged on all three backends. Every model is a plain `keras.Model`, so `compile`, `fit`, callbacks and distribution work as you'd expect.
 
 ---
 
-## 🚀 Quick Installation
+## ⚡ Your first GNN in 60 seconds
 
-```bash
-# Install via pip
-pip install k3-node
+=== "PyTorch"
 
-# Or install with extras for examples and domain applications
-pip install k3-node[examples]
-```
+    ```bash
+    pip install k3-node torch
+    export KERAS_BACKEND=torch
+    ```
 
-Select your backend of choice via an environment variable:
+=== "JAX"
 
-```bash
-# PyTorch backend
-export KERAS_BACKEND=torch
+    ```bash
+    pip install k3-node "jax[cpu]"
+    export KERAS_BACKEND=jax
+    ```
 
-# TensorFlow backend
-export KERAS_BACKEND=tensorflow
+=== "TensorFlow"
 
-# JAX backend
-export KERAS_BACKEND=jax
-```
-
----
-
-## 💡 Quick Example
-
-Building and running a 2-layer Graph Convolutional Network in K3 Node:
+    ```bash
+    pip install k3-node tensorflow
+    export KERAS_BACKEND=tensorflow
+    ```
 
 ```python
-import os
-os.environ["KERAS_BACKEND"] = "torch"  # or "tensorflow" or "jax"
+from k3_node.datasets import Planetoid
+from k3_node.tasks import NodeClassifier
 
-import keras
-from keras import layers, ops
-import numpy as np
-from k3_node.layers.conv import GCNConv
-from k3_node.layers.pool import global_mean_pool
+cora = Planetoid("data/Planetoid", name="Cora")[0]
 
-class SimpleGNN(keras.Model):
-    def __init__(self, hidden_dim=64, num_classes=3):
-        super().__init__()
-        self.conv1 = GCNConv(hidden_dim)
-        self.conv2 = GCNConv(hidden_dim)
-        self.classifier = layers.Dense(num_classes)
-
-    def call(self, x, edge_index, batch=None):
-        x = ops.relu(self.conv1(x, edge_index))
-        x = ops.relu(self.conv2(x, edge_index))
-        if batch is not None:
-            x = global_mean_pool(x, batch)
-        return self.classifier(x)
-
-# Create dummy graph (4 nodes, 4 edges, feature dim 16)
-x = ops.convert_to_tensor(np.random.randn(4, 16).astype(np.float32))
-edge_index = ops.convert_to_tensor(np.array([[0, 1, 2, 3], [1, 2, 3, 0]]), dtype="int64")
-
-model = SimpleGNN(hidden_dim=32, num_classes=2)
-out = model(x, edge_index)
-print("Output logits shape:", ops.shape(out))
-# Output: (4, 2)
+clf = NodeClassifier(backbone="gcn", hidden_channels=64, num_layers=2, dropout=0.5)
+clf.fit(cora, epochs=100, lr=0.01)
+print(clf.evaluate(cora, mask="test_mask"))
 ```
+
+That's a trained GNN in five lines. Switch the tab, re-run, and get the same model on a different framework.
+
+!!! tip "Ready for more control?"
+    The [Quickstart](quickstart.md) shows how to write your own layers with `MessagePassing`, build models from 65 convolution layers, and train with `model.fit`.
 
 ---
 
-## 📦 Loading Pre-trained Foundation Models
+## 🎁 What you get
 
-K3 Node allows you to download and load official pre-trained model weights with a single function call:
+<div class="grid cards" markdown>
 
-```python
-from k3_node.models.mole_bert import MoleBERT, load_mole_bert_weights, download_mole_bert_checkpoint
+-   :material-layers-triple:{ .lg .middle } **Every layer you need**
 
-# 1. Download official Mole-BERT checkpoint
-ckpt_path = download_mole_bert_checkpoint()
+    ---
 
-# 2. Instantiate and load weights
-model = MoleBERT(num_layer=5, emb_dim=300, num_tasks=1)
-load_mole_bert_weights(model, ckpt_path)
+    65 convolutions, 31 pooling, 26 aggregation and 11 normalization operators at PyTorch Geometric parity.
 
-print("Mole-BERT loaded successfully!")
-```
+    [:octicons-arrow-right-24: Convolution layers](api/conv.md)
 
-Explore more pre-trained models in the [Pre-trained Models Guide](api/pretrained.md).
+-   :material-brain:{ .lg .middle } **Pre-trained foundation models**
+
+    ---
+
+    GraphMAE2, Graphormer, GraphGPS, GROVER, Mole-BERT, Uni-Mol and MatGL, loaded from the authors' official checkpoints.
+
+    [:octicons-arrow-right-24: Pre-trained models](api/pretrained.md)
+
+-   :material-rocket-launch:{ .lg .middle } **Five-line training**
+
+    ---
+
+    Scikit-learn-style `NodeClassifier`, `GraphClassifier`, `LinkPredictor` and more pick the loss, readout and metrics for you.
+
+    [:octicons-arrow-right-24: Task APIs](guides/tasks.md)
+
+-   :material-notebook-multiple:{ .lg .middle } **93 runnable notebooks**
+
+    ---
+
+    One click to open in Colab: node, link and graph tasks, molecules, point clouds, knowledge graphs and large-graph training.
+
+    [:octicons-arrow-right-24: Examples](examples/index.md)
+
+-   :material-table-arrow-right:{ .lg .middle } **Your data, as a graph**
+
+    ---
+
+    Turn a CSV, DataFrame or multi-table database into `Data` / `HeteroData` with `TableToGraph`.
+
+    [:octicons-arrow-right-24: ETL guide](guides/etl.md)
+
+-   :material-package-variant-closed:{ .lg .middle } **Ready for production**
+
+    ---
+
+    Export to ONNX, TensorRT or TFLite, serve with `ONNXModel`, and share on the Hugging Face Hub.
+
+    [:octicons-arrow-right-24: Export & serving](guides/export_and_serving.md)
+
+</div>
+
+All of it is MIT-licensed.
 
 ---
 
-## 📚 Documentation Structure
+## ✅ Why you can trust the numbers
 
-- [Getting Started](quickstart.md): Comprehensive guide to building models, training, and data handling.
-- [Multi-Backend Guide](backends.md): Best practices for TensorFlow, PyTorch, and JAX backends.
-- [Convolution Layers API](api/conv.md): All 65+ spatial, spectral, and relational convolution layers.
-- [Aggregation Layers API](api/aggr.md): Neighborhood aggregation operators.
-- [Normalization Layers API](api/norm.md): Graph normalization techniques.
-- [Pooling Layers API](api/pool.md): Graph pooling and coarsening.
-- [Models API](api/models.md): Complete GNN models and architectures.
-- [Pretrained Models API](api/pretrained.md): GraphMAE2, Graphormer, GraphGPS, GROVER, Mole-BERT.
-- [Checklist & Parity](checklist.md): Porting checklist and comparison with PyG.
+- **1,100+ unit tests** run in CI on **every backend**: PyTorch, TensorFlow and JAX.
+- **Reference parity tests** compare outputs against PyTorch Geometric, MatGL and Uni-Mol, and against the original authors' checkpoints.
+- **Training tests** confirm that each layer's weights actually learn.
+- **Compiled-vs-eager and cross-backend tests** catch bugs that only appear under `jit` or on one framework.
+
+!!! success "Our commitment"
+    If a K3-Node layer gives a different result than its PyTorch Geometric counterpart on the same inputs and weights, we treat it as a bug. [Open an issue](https://github.com/anas-rz/k3-node/issues) with a minimal reproduction and it gets fixed.
+
+There's no lock-in: models are standard Keras objects, and an exported ONNX model serves without K3-Node installed. See the [Porting Checklist](checklist.md) for layer-by-layer status.
+
+---
+
+## 🔁 Coming from PyTorch Geometric?
+
+| PyTorch Geometric | K3-Node |
+|:---|:---|
+| `from torch_geometric.nn import GCNConv` | `from k3_node.layers import GCNConv` |
+| `from torch_geometric.nn import global_mean_pool` | `from k3_node.layers import global_mean_pool` |
+| `from torch_geometric.data import Data, Batch` | `from k3_node.data import Data, Batch` |
+| `from torch_geometric.loader import NeighborLoader` | `from k3_node.loader import NeighborLoader` |
+| `from torch_geometric.datasets import Planetoid` | `from k3_node.datasets import Planetoid` |
+| `class Net(torch.nn.Module)` + manual loop | `class Net(keras.Model)` + `model.fit(...)` |
+| `torch.relu(x)` | `keras.ops.relu(x)` |
+
+The example notebooks follow the architectures of PyG's own examples, so you can compare them side by side. More on backend-agnostic code: [Multi-Backend Guide](backends.md).
+
+---
+
+## 🗺️ Your path
+
+1. **Try it (2 min):** the 60-second example above.
+2. **Learn it (15 min):** [Quickstart](quickstart.md).
+3. **Apply it:** open the [example](examples/index.md) closest to your problem.
+4. **Adapt a foundation model:** [Fine-Tuning Recipes](guides/finetuning.md).
+5. **Ship it:** [Export & Serving](guides/export_and_serving.md) or the [Hugging Face Hub](guides/huggingface_hub.md).
+
+---
+
+<p align="center" markdown>
+If K3-Node saves you a rewrite, [⭐ star it on GitHub](https://github.com/anas-rz/k3-node) so other researchers can find it.
+</p>

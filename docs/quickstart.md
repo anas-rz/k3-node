@@ -1,12 +1,22 @@
 # Quickstart Guide
 
-This guide introduces the core concepts of **K3 Node**: creating graph data, defining neural network layers, training models using standard Keras 3 APIs, and loading pre-trained weights.
+In about 15 minutes, this guide takes you from an empty file to a GNN you understand end to end. You'll learn how to:
+
+- represent a graph with `Data`
+- write your own message-passing layer
+- train a model with `model.fit`
+- batch many graphs together
+
+Everything here runs unchanged on PyTorch, TensorFlow and JAX.
+
+!!! tip "Just want a trained model?"
+    `NodeClassifier(backbone="gcn").fit(data)` trains a GNN in one line. See [High-Level Task APIs](guides/tasks.md). Come back here when you want to know what's underneath.
 
 ---
 
-## 1. Graph Representation in K3 Node
+## 1. Graph Representation in K3-Node
 
-Graphs in K3 Node are represented using node feature matrices $X$ and coordinate list (COO) edge indices $A$:
+Graphs in K3-Node are represented using node feature matrices $X$ and coordinate list (COO) edge indices $A$:
 
 - **Node Features (`x`)**: A 2D tensor of shape `(num_nodes, in_channels)`.
 - **Edge Index (`edge_index`)**: A 2D integer tensor of shape `(2, num_edges)`, where `edge_index[0]` represents source nodes and `edge_index[1]` represents target nodes.
@@ -32,7 +42,7 @@ print("Number of edges:", data.num_edges)
 
 ## 2. Defining a GNN Layer
 
-K3 Node provides the [`MessagePassing`](api/conv.md) base class to implement custom spatial graph convolutions:
+K3-Node provides the [`MessagePassing`](api/conv.md) base class to implement custom spatial graph convolutions:
 
 ```python
 from k3_node.layers.conv import MessagePassing
@@ -57,7 +67,7 @@ class CustomGraphConv(MessagePassing):
 
 ## 3. Building and Training a Model
 
-Because K3 Node models are native `keras.Model` instances, you can use Keras 3 `compile` and `fit`, or write custom training loops:
+Because K3-Node models are native `keras.Model` instances, you can use Keras 3 `compile` and `fit`, or write custom training loops:
 
 ```python
 import keras
@@ -112,3 +122,17 @@ print("Batch edge_index shape:", ops.shape(batch.edge_index))  # (2, 3)
 print("Batch vector:", ops.convert_to_numpy(batch.batch))      # [0, 0, 0, 1, 1]
 ```
 
+---
+
+## Where to go next
+
+You now know the four building blocks every K3-Node model uses. Pick your next step:
+
+| If you want to… | Go to |
+|:---|:---|
+| Train on a real benchmark in a few lines | [High-Level Task APIs](guides/tasks.md) |
+| Find a ready-made notebook for your problem | [Examples](examples/index.md) (93 notebooks, open in Colab) |
+| Start from pre-trained weights | [Pre-trained Foundation Models](api/pretrained.md) and [Fine-Tuning Recipes](guides/finetuning.md) |
+| Turn your CSV or database into a graph | [Tabular-to-Graph ETL](guides/etl.md) |
+| Deploy the model | [Model Export & Serving](guides/export_and_serving.md) |
+| Move existing PyG code across | [Coming from PyTorch Geometric](index.md#coming-from-pytorch-geometric) |

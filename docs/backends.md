@@ -1,6 +1,6 @@
 # Multi-Backend Guide
 
-K3 Node runs natively across **TensorFlow**, **PyTorch**, and **JAX** via Keras 3.
+K3-Node runs natively across **TensorFlow**, **PyTorch**, and **JAX** via Keras 3.
 
 ---
 
