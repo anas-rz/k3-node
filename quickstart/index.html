@@ -21,7 +21,7 @@
       
       
       <link rel="icon" href="../images/logo.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
     
     
       
@@ -29,10 +29,10 @@
       
     
     
-      <link rel="stylesheet" href="../assets/stylesheets/main.ec1eaa64.min.css">
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
       
         
-        <link rel="stylesheet" href="../assets/stylesheets/palette.ab4e12ef.min.css">
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
       
       
 
@@ -405,12 +405,12 @@
   <a href="#1-graph-representation-in-k3-node" class="md-nav__link">
     <span class="md-ellipsis">
       
-        1. Graph Representation in K3 Node
+        1. Graph Representation in K3-Node
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="1. Graph Representation in K3 Node">
+    <nav class="md-nav" aria-label="1. Graph Representation in K3-Node">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
@@ -456,6 +456,17 @@
     <span class="md-ellipsis">
       
         4. Multi-Graph Batching
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#where-to-go-next" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Where to go next
       
     </span>
   </a>
@@ -1854,10 +1865,21 @@
 
 
 <h1 id="quickstart-guide">Quickstart Guide</h1>
-<p>This guide introduces the core concepts of <strong>K3 Node</strong>: creating graph data, defining neural network layers, training models using standard Keras 3 APIs, and loading pre-trained weights.</p>
+<p>In about 15 minutes, this guide takes you from an empty file to a GNN you understand end to end. You'll learn how to:</p>
+<ul>
+<li>represent a graph with <code>Data</code></li>
+<li>write your own message-passing layer</li>
+<li>train a model with <code>model.fit</code></li>
+<li>batch many graphs together</li>
+</ul>
+<p>Everything here runs unchanged on PyTorch, TensorFlow and JAX.</p>
+<div class="admonition tip">
+<p class="admonition-title">Just want a trained model?</p>
+<p><code>NodeClassifier(backbone="gcn").fit(data)</code> trains a GNN in one line. See <a href="../guides/tasks/">High-Level Task APIs</a>. Come back here when you want to know what's underneath.</p>
+</div>
 <hr />
-<h2 id="1-graph-representation-in-k3-node">1. Graph Representation in K3 Node</h2>
-<p>Graphs in K3 Node are represented using node feature matrices <span class="arithmatex">\(X\)</span> and coordinate list (COO) edge indices <span class="arithmatex">\(A\)</span>:</p>
+<h2 id="1-graph-representation-in-k3-node">1. Graph Representation in K3-Node</h2>
+<p>Graphs in K3-Node are represented using node feature matrices <span class="arithmatex">\(X\)</span> and coordinate list (COO) edge indices <span class="arithmatex">\(A\)</span>:</p>
 <ul>
 <li><strong>Node Features (<code>x</code>)</strong>: A 2D tensor of shape <code>(num_nodes, in_channels)</code>.</li>
 <li><strong>Edge Index (<code>edge_index</code>)</strong>: A 2D integer tensor of shape <code>(2, num_edges)</code>, where <code>edge_index[0]</code> represents source nodes and <code>edge_index[1]</code> represents target nodes.</li>
@@ -1878,7 +1900,7 @@
 </span></code></pre></div>
 <hr />
 <h2 id="2-defining-a-gnn-layer">2. Defining a GNN Layer</h2>
-<p>K3 Node provides the <a href="../api/conv/"><code>MessagePassing</code></a> base class to implement custom spatial graph convolutions:</p>
+<p>K3-Node provides the <a href="../api/conv/"><code>MessagePassing</code></a> base class to implement custom spatial graph convolutions:</p>
 <div class="language-python highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">k3_node.layers.conv</span><span class="w"> </span><span class="kn">import</span> <span class="n">MessagePassing</span>
 </span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">keras</span><span class="w"> </span><span class="kn">import</span> <span class="n">layers</span><span class="p">,</span> <span class="n">ops</span>
 </span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
@@ -1898,7 +1920,7 @@
 </span></code></pre></div>
 <hr />
 <h2 id="3-building-and-training-a-model">3. Building and Training a Model</h2>
-<p>Because K3 Node models are native <code>keras.Model</code> instances, you can use Keras 3 <code>compile</code> and <code>fit</code>, or write custom training loops:</p>
+<p>Because K3-Node models are native <code>keras.Model</code> instances, you can use Keras 3 <code>compile</code> and <code>fit</code>, or write custom training loops:</p>
 <div class="language-python highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">keras</span>
 </span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">keras</span><span class="w"> </span><span class="kn">import</span> <span class="n">layers</span><span class="p">,</span> <span class="n">ops</span>
 </span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">k3_node.layers.conv</span><span class="w"> </span><span class="kn">import</span> <span class="n">GATConv</span>
@@ -1945,6 +1967,43 @@
 </span><span id="__span-3-16"><a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a><span class="nb">print</span><span class="p">(</span><span class="s2">"Batch edge_index shape:"</span><span class="p">,</span> <span class="n">ops</span><span class="o">.</span><span class="n">shape</span><span class="p">(</span><span class="n">batch</span><span class="o">.</span><span class="n">edge_index</span><span class="p">))</span>  <span class="c1"># (2, 3)</span>
 </span><span id="__span-3-17"><a id="__codelineno-3-17" name="__codelineno-3-17" href="#__codelineno-3-17"></a><span class="nb">print</span><span class="p">(</span><span class="s2">"Batch vector:"</span><span class="p">,</span> <span class="n">ops</span><span class="o">.</span><span class="n">convert_to_numpy</span><span class="p">(</span><span class="n">batch</span><span class="o">.</span><span class="n">batch</span><span class="p">))</span>      <span class="c1"># [0, 0, 0, 1, 1]</span>
 </span></code></pre></div>
+<hr />
+<h2 id="where-to-go-next">Where to go next</h2>
+<p>You now know the four building blocks every K3-Node model uses. Pick your next step:</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">If you want to…</th>
+<th style="text-align: left;">Go to</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Train on a real benchmark in a few lines</td>
+<td style="text-align: left;"><a href="../guides/tasks/">High-Level Task APIs</a></td>
+</tr>
+<tr>
+<td style="text-align: left;">Find a ready-made notebook for your problem</td>
+<td style="text-align: left;"><a href="../examples/">Examples</a> (93 notebooks, open in Colab)</td>
+</tr>
+<tr>
+<td style="text-align: left;">Start from pre-trained weights</td>
+<td style="text-align: left;"><a href="../api/pretrained/">Pre-trained Foundation Models</a> and <a href="../guides/finetuning/">Fine-Tuning Recipes</a></td>
+</tr>
+<tr>
+<td style="text-align: left;">Turn your CSV or database into a graph</td>
+<td style="text-align: left;"><a href="../guides/etl/">Tabular-to-Graph ETL</a></td>
+</tr>
+<tr>
+<td style="text-align: left;">Deploy the model</td>
+<td style="text-align: left;"><a href="../guides/export_and_serving/">Model Export &amp; Serving</a></td>
+</tr>
+<tr>
+<td style="text-align: left;">Move existing PyG code across</td>
+<td style="text-align: left;"><a href="../#coming-from-pytorch-geometric">Coming from PyTorch Geometric</a></td>
+</tr>
+</tbody>
+</table>
 
 
 
@@ -2000,10 +2059,10 @@
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.sections", "navigation.expand", "navigation.top", "toc.integrate", "header.autohide", "content.code.copy"], "search": "../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.sections", "navigation.expand", "navigation.top", "toc.integrate", "header.autohide", "content.code.copy"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
     
     
-      <script src="../assets/javascripts/bundle.d7400e89.min.js"></script>
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
         <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
       
